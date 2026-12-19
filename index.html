@@ -2161,7 +2161,9 @@ SKIES.dawn = ['#3B2D52', '#9A6F8E', '#F4D2B2'];
 
 
 // Words that may mean someone is thinking of ending their life or harming themselves.
-const CRISIS = /(kill(ing)? myself|end(ing)? (it all|my life|things|everything)|suicid|(don'?t|do not) want to (live|be alive|be here|wake up|exist)|want to die|wish i (was|were|had) died|wish i (was|were) dead|better off (dead|without me)|hurt(ing)? myself|harm(ing)? myself|self[- ]?harm|cut(ting)? myself|no (reason|point) (to|in) (live|living|going on)|can'?t go on|(join|be with) (my|her|him|our) (baby|daughter|son|angel) (in heaven|again|now)|overdose|take all (my|the|of my) (pills|tablets)|not be here anymore|disappear forever)/i;
+const CRISIS = /(kill(ing)? myself|end(ing)? (it all|my life|things|everything)|suicid|(don'?t|do not) want to (live|be alive|be here|wake up|exist)|want to die|wish i (was|were|had) died|wish i (was|were) dead|better off (dead|without me)|hurt(ing)? myself|harm(ing)? myself|self[- ]?harm|cut(ting)? myself|no (reason|point) (to|in) (live|living|going on)|can'?t go on|(join|be with) (my|her|him|our) (baby|daughter|son|angel) (in heaven|again|now)|overdose|take all (my|the|of my) (pills|tablets)|not be here anymore|disappear forever|take my (own )?life|end it\b|nothing (left )?to live for|(want to|rather) be dead|(be|join) with (my )?(mum|mom|dad|mother|father|brother|sister|husband|wife|partner|nan|gran|grandma|grandad) (again|soon|in heaven)|everyone would be better off|no one would (care|notice|miss me)|want to be with (my|our) (baby|babies|daughter|son|angel|child|little (girl|boy|one))|can(no|'?)t (do this|live like this|take (this|it)|cope|carry on) (any ?more|any longer)|can(no|'?)t (live|go on|carry on) without|can(no|'?)t carry on|cannot go on|(don'?t|do not|can'?t) see (the|any|a) point|(just )?want (it|this|everything) (all )?to (end|stop|be over)|(go|want to) (and )?be with (him|her|them)\b(?! (family|mum|mom|dad|parents|friends|kids|children|sister|brother|husband|wife|partner))|(don'?t|do not) feel safe|not safe (with|from) myself)/i;
+// Phones type a curly apostrophe (’). Make it straight first, so that no crisis words are missed.
+const isCrisis = t => CRISIS.test(String(t).replace(/[’‘ʼ`´]/g, "'"));
 // The app shares its name with a baby (Kambili). The model must never think it IS the parent's baby.
 
 
@@ -2492,7 +2494,7 @@ async function sendChat() {
   const box = $('#chatIn'), text = box.value.trim(); if (!text) return;
   box.value = ''; $('#starters').innerHTML = '';
   chat.push({role: 'user', content: text});
-  if (CRISIS.test(text)) { chat.push({role: 'assistant', content: crisisReply(), crisis: true}); saveChat(); drawChat(); scrollChat(); return; }
+  if (isCrisis(text)) { chat.push({role: 'assistant', content: crisisReply(), crisis: true}); saveChat(); drawChat(); scrollChat(); return; }
   const norm = x => String(x).toLowerCase().replace(/[^a-z]/g, '');
   const earlier = chat.filter(t => t.role === 'assistant' && !t.pending), said = earlier.map(t => norm(t.content));
   const lastAsked = earlier.length ? /\?["’”)]*\s*$/.test(earlier[earlier.length - 1].content || '') : false;
