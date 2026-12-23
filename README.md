@@ -6,6 +6,9 @@ Kambili helps parents find support in their country, know what to expect in the 
 
 Founded and created by Chuba Ogugua.
 
+**Web:** https://chubaogugua.github.io/kambili/  
+**iPhone:** Kambili: Baby Loss Support is with Apple for App Store review.
+
 If you need help right now, call your local emergency number.
 
 © 2026 Kambili. All rights reserved. Fonts: Fraunces and Manrope (SIL Open Font License).
