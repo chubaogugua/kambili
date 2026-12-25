@@ -11,4 +11,4 @@ Founded and created by Chuba Ogugua.
 
 If you need help right now, call your local emergency number.
 
-© 2026 Kambili. All rights reserved. Fonts: Fraunces and Manrope (SIL Open Font License).
+© 2026 Kambili. All rights reserved. Fonts: Fraunces, Manrope and Great Vibes (SIL Open Font License).
