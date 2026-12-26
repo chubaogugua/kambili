@@ -1,6 +1,6 @@
 // Kambili offline support. The app itself always loads fresh when there is internet,
 // so updates appear straight away; the saved copy is used only when offline.
-const CACHE = 'kambili-v74';
+const CACHE = 'kambili-v75';
 const FILES = ['./', './index.html', './manifest.webmanifest', './stories.json', './videos.json', './privacy.html', './support.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/fraunces-latin-opsz-normal.woff2', './fonts/fraunces-latin-ext-opsz-normal.woff2', './fonts/manrope-latin-wght-normal.woff2', './fonts/manrope-latin-ext-wght-normal.woff2',

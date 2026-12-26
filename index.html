@@ -4,15 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kambili</title>
-<meta name="description" content="Kambili is a gentle, private space for parents and families after the loss of a baby.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Kambili: Baby Loss Support">
-<meta property="og:description" content="A gentle, private space for parents and families after the loss of a baby.">
-<meta property="og:url" content="https://chubaogugua.github.io/kambili/">
-<meta property="og:image" content="https://chubaogugua.github.io/kambili/icons/share.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="627">
-<meta name="twitter:card" content="summary_large_image">
+
 <meta name="theme-color" content="#5B4B8A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,12 +14,12 @@
 <script src="i18n-core.js"></script>
 <script>
 (function () {
-  var L = ['en', 'ig', 'yo', 'ha', 'es', 'fr', 'pt', 'ar'], s = null;
+  var L = ['en', 'ig', 'yo', 'ha', 'es', 'fr', 'pt', 'nl', 'de', 'ar', 'it'], s = null;
   try { s = localStorage.getItem('kambili.lang'); } catch (e) {}
   if (!s || L.indexOf(s) < 0) { s = 'en'; var nl = navigator.languages || [navigator.language || 'en'];
     for (var i = 0; i < nl.length; i++) { var c = String(nl[i]).toLowerCase().split(/[-_]/)[0]; if (L.indexOf(c) >= 0) { s = c; break; } } }
   window.KLANG = s; document.documentElement.lang = s; if (s === 'ar') document.documentElement.dir = 'rtl';
-  if (s !== 'en') document.write('<script src="lang/' + s + '.js"><\/script>');
+  if (s !== 'en') document.write('<script src="lang/' + s + '.js' + (s === 'it' ? '?v=italian-20261226' : ['ig','ha','yo'].indexOf(s) >= 0 ? '?v=readability-review-20261226' : '') + '"><\/script>');
 })();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -520,8 +512,8 @@ textarea.in{min-height:140px;resize:vertical;line-height:1.55}
 <script>
 {
 /* ---------- languages and music ---------- */
-const LANGS = [['en', 'English'], ['ig', 'Igbo'], ['yo', 'Yorùbá'], ['ha', 'Hausa'], ['es', 'Español'], ['fr', 'Français'], ['pt', 'Português'], ['ar', 'العربية']];
-const LANG_EN = {en: 'English', ig: 'Igbo', yo: 'Yoruba', ha: 'Hausa', es: 'Spanish', fr: 'French', pt: 'Portuguese', ar: 'Arabic'};
+const LANGS = [['en', 'English'], ['ig', 'Igbo'], ['yo', 'Yorùbá'], ['ha', 'Hausa'], ['es', 'Español'], ['fr', 'Français'], ['pt', 'Português'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['ar', 'العربية'], ['it', 'Italiano']];
+const LANG_EN = {en: 'English', ig: 'Igbo', yo: 'Yoruba', ha: 'Hausa', es: 'Spanish', fr: 'French', pt: 'Portuguese', ar: 'Arabic', it: 'Italian'};
 const KL = () => window.KLANG || 'en';
 const KLOC = () => KL() === 'en' ? undefined : KL();
 const tr = s => (window.KI18N ? KI18N.tr(s) : s);
@@ -544,6 +536,8 @@ const CRISIS_W = new RegExp([
   'gbuo onwe m', 'gbue onwe m', 'igbu onwe m', 'gbuo onwe', 'achoro m inwu', 'acho m inwu', 'achoghi m idi ndu', 'achoghi m ndu', 'meru onwe m', 'imeru onwe m', 'ka m nwuo', 'm ga-anwu', 'egbu onwe m', 'm choro inwu',
   // Yoruba
   'pa ara mi', 'mo fe ku', 'mo fe lo ku', 'n ko fe wa laaye', 'nko fe wa laaye', 'mi o fe wa laaye', 'emi ko fe wa laaye', 'se ara mi lese', 'gbemi ara mi', 'para eni', 'ki n ku',
+  // Italian: preliminary explicit crisis phrases (not clinical validation)
+  'voglio morire', 'vorrei morire', 'non voglio (piu )?vivere', 'suicid', 'farmi del male', 'togliermi la vita',
   // Arabic (letters made plain: no vowel marks; أ إ آ as ا; ى as ي; ة as ه)
   'انتحار', 'انتحر', 'اقتل نفسي', 'اريد ان اموت', 'ابغي اموت', 'بدي موت', 'نفسي اموت', 'لا اريد ان اعيش', 'ما بدي عيش', 'اوذي نفسي', 'ايذاء نفسي', 'اوذي حالي', 'انهي حياتي', 'جرعه زائده', 'الحق بطفلي', 'الحق بابني', 'الحق ببنتي'
 ].join('|'), 'i');
@@ -905,22 +899,29 @@ WORLD.forEach(([k, name, region, ems, crisis = [], loss = []]) => {
 });
 const C_ALIAS = {GB:'uk england scotland wales northern ireland britain great britain', US:'usa america united states of america', AE:'uae dubai abu dhabi emirates', NL:'holland', CI:'ivory coast cote divoire', CD:'drc congo kinshasa democratic republic', CG:'congo brazzaville republic of the congo', TR:'turkey turkiye', CZ:'czech republic', SZ:'swaziland', MM:'burma', CV:'cape verde', KR:'korea south korea', TL:'east timor', MK:'macedonia', VA:'vatican holy see', RU:'russian federation', IR:'persia', LA:'lao', BS:'the bahamas', GM:'the gambia', PS:'west bank gaza', TW:'republic of china', HK:'hongkong', NZ:'aotearoa', XX:'other somewhere else not listed'};
 const fold = t => String(t || '').normalize('NFD').replace(/[̀-ͯ’']/g, '').toLowerCase();
+// Keep the selected country's display label in the chosen language, while saving its ISO code.
+const nigerianLocale = () => ['ig','ha','yo'].includes(KL());
+const countryLabel = n => nigerianLocale() ? trk(n) : n;
+const countryFold = n => {
+  const t = fold(n);
+  return nigerianLocale() ? t.replace(/[ƙɗɓ]/g, x => ({'ƙ':'k','ɗ':'d','ɓ':'b'})[x]) : t;
+};
 function countrySearch(selId, label, cur) {
-  const nm = cur && COUNTRIES[cur] ? COUNTRIES[cur].name : '';
+  const nm = cur && COUNTRIES[cur] ? countryLabel(COUNTRIES[cur].name) : '';
   return `<div class="cpick" data-cpick="${selId}"><label class="f" style="margin:0" for="${selId}Q">${label || 'Your country'}</label><span class="cpbox"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="cpmag"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="in" type="search" id="${selId}Q" value="${esc(nm)}" placeholder="Type or scroll to find your country" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="${selId}R"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="cpchev"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div id="${selId}R" class="cplist" role="listbox" hidden></div></div>`;
 }
 function bindCountrySearch(root, selId) {
   const q = root.querySelector('#' + selId + 'Q'), out = root.querySelector('#' + selId + 'R'), sel = root.querySelector('#' + selId);
   if (!q || !out || !sel) return;
-  const wrap = q.closest('.cpick'); const nameOf = () => (COUNTRIES[sel.value] || {}).name || '';
+  const wrap = q.closest('.cpick'); const nameOf = () => countryLabel((COUNTRIES[sel.value] || {}).name || '');
   let typed = false;
   const draw = () => {
-    const v = typed ? fold(q.value).trim() : '';
+    const v = typed ? countryFold(q.value).trim() : '';
     let hits;
     if (!v) hits = Object.entries(COUNTRIES).filter(([k]) => k !== 'XX').sort((a, b) => trk(a[1].name).localeCompare(trk(b[1].name), KLOC())).concat([['XX', COUNTRIES.XX]]).map(x => [x[0], x[1], 0]);
     else hits = Object.entries(COUNTRIES).map(([k, c]) => {
-      const n = fold(c.name), al = fold(C_ALIAS[k] || ''), code = k.toLowerCase();
-      const score = n.startsWith(v) ? 0 : n.split(/[\s(-]+/).some(w => w.startsWith(v)) ? 1 : al.split(' ').some(w => w.startsWith(v)) || al.includes(v) ? 2 : n.includes(v) ? 3 : code === v ? 2 : 9;
+      const n = countryFold(c.name), al = countryFold(C_ALIAS[k] || ''), code = k.toLowerCase(), ln = countryFold(countryLabel(c.name));
+      const score = n.startsWith(v) || ln.startsWith(v) ? 0 : n.split(/[\s(-]+/).some(w => w.startsWith(v)) || ln.split(/[\s(-]+/).some(w => w.startsWith(v)) ? 1 : al.split(' ').some(w => w.startsWith(v)) || al.includes(v) ? 2 : n.includes(v) || ln.includes(v) ? 3 : code === v ? 2 : 9;
       return [k, c, score];
     }).filter(x => x[2] < 9).sort((a, b) => a[2] - b[2] || trk(a[1].name).localeCompare(trk(b[1].name), KLOC()));
     out.innerHTML = hits.length ? hits.map(([k, c]) => `<button type="button" class="cpopt${k === sel.value ? ' on' : ''}" role="option" aria-selected="${k === sel.value}" data-pickc="${k}"><b>${esc(c.name)}</b><span>${k === sel.value ? '✓' : esc(REGIONS[c.region] || '')}</span></button>`).join('')
@@ -939,7 +940,7 @@ function bindCountrySearch(root, selId) {
   const outside = e => { if (!document.body.contains(wrap)) return document.removeEventListener('pointerdown', outside, true); if (!wrap.contains(e.target) && !out.hidden) close(); };
   document.addEventListener('pointerdown', outside, true);
 }
-const countryOptions = sel => `${Object.entries(REGIONS).map(([r, rn]) => `<optgroup label="${rn}">${Object.entries(COUNTRIES).filter(([k, v]) => v.region === r).sort((a, b) => trk(a[1].name).localeCompare(trk(b[1].name), KLOC())).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}<option value="XX" ${sel === 'XX' ? 'selected' : ''}>${esc(COUNTRIES.XX.name)}</option>`;
+const countryOptions = sel => `${Object.entries(REGIONS).map(([r, rn]) => `<optgroup label="${esc(countryLabel(rn))}">${Object.entries(COUNTRIES).filter(([k, v]) => v.region === r).sort((a, b) => trk(a[1].name).localeCompare(trk(b[1].name), KLOC())).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}<option value="XX" ${sel === 'XX' ? 'selected' : ''}>${esc(COUNTRIES.XX.name)}</option>`;
 
 const LOSSES = {miscarriage:['Miscarriage','My baby died earlier in pregnancy, including a late miscarriage'], ectopic:['Ectopic pregnancy','My pregnancy was growing outside the womb'], molar:['Molar pregnancy','My pregnancy didn’t develop as it should'], stillbirth:['Stillbirth','My baby died later in pregnancy or during birth'], none:['I’d rather not say','']};
 const loss = () => (S.profile.loss && S.profile.loss !== 'none') ? S.profile.loss : '';
@@ -948,7 +949,7 @@ const aLoss = () => ({miscarriage:'a miscarriage', ectopic:'an ectopic pregnancy
 /* Every baby a parent has lost. The first baby lives in the profile (babyName, babyDate…); any more are in moreBabies.
    Babies from the same pregnancy (twins, triplets) share a group, date and what happened. */
 const LOSS_EARLY = ['miscarriage','ectopic','molar'];
-const joinNames = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const joinNames = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ' + (typeof trk === 'function' ? trk('and') : 'and') + ' ' + a[a.length - 1];
 const MULTI = n => n === 2 ? 'twins' : n === 3 ? 'triplets' : n === 4 ? 'quadruplets' : n > 4 ? 'babies' : 'baby';
 function babies() {
   const p = S.profile;
@@ -975,6 +976,15 @@ function lostLine(nm, date, lt, n) {
   const how = {miscarriage:'through miscarriage', ectopic:'through an ectopic pregnancy', molar:'through a molar pregnancy'}[lt];
   const t = lt === 'stillbirth' ? who + (n > 1 ? ' were' : ' was') + ' stillborn' : how ? 'we lost ' + who + ' ' + how : who + ' died';
   return t + (date ? ' on ' + nice(date) : '');
+}
+// The same line, in the person's language. me: told by the person ("I lost my baby"), not by both parents.
+function lostLineT(nm, date, lt, n, me) {
+  lt = lt === undefined ? loss() : lt; n = n || 1;
+  const names = (Array.isArray(nm) ? nm : [nm]).filter(Boolean);
+  const who = trk((me ? 'my ' : 'our ') + MULTI(n)) + (names.length ? ', ' + joinNames(names) + ',' : '');
+  const how = {miscarriage:'through miscarriage', ectopic:'through an ectopic pregnancy', molar:'through a molar pregnancy'}[lt];
+  const t = (lt === 'stillbirth' ? trf(n > 1 ? '{who} were stillborn' : '{who} was stillborn', {who}) : how ? trf((me ? 'I lost {who} ' : 'we lost {who} ') + how, {who}) : trf(n > 1 ? '{who} died\u200b' : '{who} died', {who})).replace(/,(\s|$)/g, (m, x) => x ? m : '');
+  return date ? trf('{what} on {date}', {what: t, date: nice(date)}) : t;
 }
 // The most recent loss (for messages to family, and when booking appointments).
 function lastLoss() {
@@ -2047,7 +2057,7 @@ function renderHome() {
       <div id="moodResp">${m ? moodResp(m) : ''}</div></section>
     <button type="button" class="btn ghost wide" id="musicBtn" aria-label="Music">${NOTE_SVG}<span>${musicOn() ? 'Playing: ' + esc(musicTitle()) : 'Music to sit with'}</span></button>
     ${babiesCard()}
-    <button class="item" id="ciOpen" style="flex-direction:row;align-items:center;gap:14px;text-align:left;border:1.5px solid var(--plumbg)"><span style="flex:none;width:44px;height:44px;border-radius:14px;background:var(--plumbg);display:grid;place-items:center;color:var(--plum)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="stack" style="gap:2px"><b>Daily check-ins ${checkinsOn() ? '<span class="tag" style="color:var(--teal)">ON</span>' : ''}</b><span class="sub">${checkinsOn() && ciSummary(S.profile.checkins_) ? 'Each ' + ciSummary(S.profile.checkins_) : 'Just morning, morning and evening, or more. You choose.'}</span></span></button>
+    <button class="item" id="ciOpen" style="flex-direction:row;align-items:center;gap:14px;text-align:left;border:1.5px solid var(--plumbg)"><span style="flex:none;width:44px;height:44px;border-radius:14px;background:var(--plumbg);display:grid;place-items:center;color:var(--plum)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span class="stack" style="gap:2px"><b>Daily check-ins ${checkinsOn() ? '<span class="tag" style="color:var(--teal)">' + esc(trk('On')) + '</span>' : ''}</b><span class="sub">${checkinsOn() && ciSummary(S.profile.checkins_) ? capFirst(ciSummary(S.profile.checkins_)) : 'Just morning, morning and evening, or more. You choose.'}</span></span></button>
     ${(S.profile.checkins_ || {}).asked || (window.claude && !NATIVE) ? '' : `<section class="card stack" style="gap:10px;background:linear-gradient(150deg,var(--plumbg),var(--card) 80%)"><h2 class="h2">Would you like Kambili to check on you?</h2><p class="sub" style="color:var(--soft)">A gentle message, just in the morning, morning and evening, or up to four times a day. You choose how often, and you can change the times or turn them off any time.</p><b>How often?</b><div class="chips" role="group" aria-label="How often">${CI_PRESETS.map(([v, l]) => `<button class="chip" data-hcipre="${v}">${l}</button>`).join('')}</div><button class="btn ghost" id="ciNo">Not now</button></section>`}
     ${S.profile.loss ? '' : `<section class="card stack" style="gap:10px"><h2 class="h2">Kambili is for every kind of loss</h2><p class="sub">Tell us what happened, so we can show you the right information. You can change it any time in Settings.</p><div class="chips">${Object.entries(LOSSES).map(([k, [l]]) => `<button class="chip" data-setloss="${k}">${l}</button>`).join('')}</div></section>`}
     ${S.profile.pal_ ? '' : `<section class="card stack" style="gap:10px"><h2 class="h2">Choose your colours</h2><p class="sub">Pick the colours that feel most comforting. You can change them any time in Settings.</p>${palPicker('warm')}</section>`}
@@ -2080,7 +2090,7 @@ function renderHome() {
   const cy = $('#ciYes'); if (cy) cy.onclick = () => { S.profile.checkins_ = {...(S.profile.checkins_ || {}), on: true, asked: true}; saveProfile(); syncCheckins(); aiWriteCheckins(); route();
     openSheet(`<div class="stack"><h2 class="h1" style="font-size:1.6rem">Daily check-ins</h2><p class="lede">${NATIVE ? 'Choose how often you’d like Kambili to check on you.' : 'Choose how often you’d like a message. Your phone can then remind you through its calendar, even when Kambili is closed.'}</p>${checkinCard()}</div>`, bb => { const re = () => { const el = bb.querySelector('#ciCard'); if (el) { el.outerHTML = checkinCard(); bindCheckins(bb, re); } if (cur === 'home') renderHome(); }; bindCheckins(bb, re); }); };
   view.querySelectorAll('[data-hcipre]').forEach(b => b.onclick = () => { const v = b.dataset.hcipre, c = S.profile.checkins_ = {...(S.profile.checkins_ || {}), on: true, asked: true};
-    SLOTS.forEach(([k]) => { c[k] = {...(c[k] || {}), on: v.includes(k)}; }); saveProfile(); syncCheckins(); aiWriteCheckins(); route(); toast('Check-ins are on: ' + ciSummary(c) + '. You can change the times in Daily check-ins.'); });
+    SLOTS.forEach(([k]) => { c[k] = {...(c[k] || {}), on: v.includes(k)}; }); saveProfile(); syncCheckins(); aiWriteCheckins(); route(); toast(trf('Check-ins are on: {x}. You can change the times in Daily check-ins.', {x: ciSummary(c)})); });
   const cn = $('#ciNo'); if (cn) cn.onclick = () => { S.profile.checkins_ = {...(S.profile.checkins_ || {}), asked: true}; saveProfile(); route(); toast('You can turn check-ins on in Settings'); };
   const cio = $('#ciOpen'); if (cio) cio.onclick = () => openSheet(`<div class="stack"><h2 class="h1" style="font-size:1.6rem">Daily check-ins</h2><p class="lede">Choose how often you’d like Kambili to check on you, and at what times.</p>${checkinCard()}</div>`, b => { const re = () => { const el = b.querySelector('#ciCard'); if (el) { el.outerHTML = checkinCard(); bindCheckins(b, re); } if (cur === 'home') renderHome(); }; bindCheckins(b, re); });
   view.querySelectorAll('[data-setloss]').forEach(b => b.onclick = () => { S.profile.loss = b.dataset.setloss; saveProfile(); syncReminders(); renderHome(); toast('Thank you'); });
@@ -2374,8 +2384,12 @@ function openBook() {
     const p = S.profile, care = (p.care || {})[w.c] || {}, unit = (p.care || {}).unit || {};
     const contact = care.phone ? care : (w.c === 'midwife' && unit.phone ? {...unit, viaUnit:true} : care);
     const topics = ABOUT.filter(a => st.about.includes(a[0])).map(a => a[1].charAt(0).toLowerCase() + a[1].slice(1));
-    const baby = lostLine(...lastLoss()).replace(/^we lost our /, 'I lost my ').replace(/^our /, 'my ');
-    const script = `Hello, my name is [your name]${w.c === 'gp' && H().dob ? ' and my date of birth is [your date of birth]' : ''}. I’m calling because ${baby}.${contact.viaUnit ? ' Please could I speak to someone who supports parents after ${aLoss()}, such as the bereavement midwife?' : ''}\n\nI’d like to book ${w.p}${topics.length ? ', to talk about ' + topics.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}.${st.extra ? ' I’d also like to talk about: ' + st.extra : ''}\n\nIf possible, could I have a longer appointment, and could the person I see be told about my baby before I arrive? I’d be grateful to wait somewhere away from pregnant women and new babies, or to have the first appointment of the day.`;
+    const [lnm, ldate, llt, ln] = lastLoss(); const baby = lostLineT(lnm, ldate, llt, ln, true);
+    const wpT = /^an appointment with /.test(w.p) ? trf('an appointment with {who}', {who: trk(w.p.replace(/^an appointment with /, ''))}) : /^a time to talk with /.test(w.p) ? trf('a time to talk with {who}', {who: trk(w.p.replace(/^a time to talk with /, ''))}) : trk(w.p);
+    const topicsT = topics.map(x => { const t = trk(x.charAt(0).toUpperCase() + x.slice(1)); return t === x.charAt(0).toUpperCase() + x.slice(1) ? x : t.charAt(0).toLowerCase() + t.slice(1); });
+    const script = [trk(w.c === 'gp' && H().dob ? 'Hello, my name is [your name] and my date of birth is [your date of birth].' : 'Hello, my name is [your name].'), trf('I’m calling because {loss}.', {loss: baby}), contact.viaUnit ? trf('Please could I speak to someone who supports parents after {loss}, such as the bereavement midwife?', {loss: trk(aLoss())}) : ''].filter(Boolean).join(' ')
+      + '\n\n' + (topicsT.length ? trf('I’d like to book {what}, to talk about {topics}.', {what: wpT, topics: joinNames(topicsT)}) : trf('I’d like to book {what}.', {what: wpT})) + (st.extra ? ' ' + trk('I’d also like to talk about:') + ' ' + st.extra : '')
+      + '\n\n' + trk('If possible, could I have a longer appointment, and could the person I see be told about my baby before I arrive? I’d be grateful to wait somewhere away from pregnant women and new babies, or to have the first appointment of the day.');
     const qs = ABOUT.filter(a => st.about.includes(a[0])).map(a => a[2]);
     if (st.who === 'results') qs.push('Do we know why my baby died?', 'Could it happen again, and what would my care be in a future pregnancy?', 'Can I have a copy of the report?');
     if (st.extra) qs.push(st.extra);
@@ -2383,7 +2397,7 @@ function openBook() {
     const link = safeLink(care.link);
     body.innerHTML = `<div class="stack"><p class="sub">${w.l}</p><h2 class="h1" style="font-size:1.6rem">You’re ready to book</h2>
       <section class="card stack" style="gap:10px"><b>1. Get in touch</b>
-        ${contact.phone ? `<a class="btn" href="${telHref(contact.phone)}">Call ${esc(contact.name || '')} · ${esc(contact.phone)}</a>${contact.viaUnit ? '<p class="sub">This is the hospital’s number. Ask who supports parents after ${aLoss()}.</p>' : ''}` : (w.c ? `<p class="sub">You haven’t saved a number for ${careT(w.c === 'midwife' ? 'unit' : w.c).replace('My ', 'your ')} yet.</p><button class="btn ghost" id="bkAdd">Add their number</button>` : '<p class="sub">Call the place you need, and use the words below.</p>')}
+        ${contact.phone ? `<a class="btn" href="${telHref(contact.phone)}">Call ${esc(contact.name || '')} · ${esc(contact.phone)}</a>${contact.viaUnit ? `<p class="sub">${esc(trf('This is the hospital’s number. Ask who supports parents after {loss}.', {loss: trk(aLoss())}))}</p>` : ''}` : (w.c ? `<p class="sub">You haven’t saved a number for ${careT(w.c === 'midwife' ? 'unit' : w.c).replace('My ', 'your ')} yet.</p><button class="btn ghost" id="bkAdd">Add their number</button>` : '<p class="sub">Call the place you need, and use the words below.</p>')}
         ${link ? `<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">Book online</a>` : ''}
         ${w.c === 'gp' && H().book ? `<p class="sub">${H().book.t} ${ext(H().book.u, H().book.l)}</p>` : ''}
         ${w.k === 'check' && H().checkNote ? `<p class="sub">${H().checkNote}</p>` : ''}</section>
@@ -3055,10 +3069,11 @@ function renderFamily() {
       <button class="btn ghost" id="shareApp">Share Kambili</button></section>
   </div>`;
   const msg = () => {
-    const s = (S.profile.helps || sel);
-    const lines = HELPS.filter(([k]) => s.includes(k)).map(([, l]) => '• ' + l.replace('our baby’s name', (() => { const ns = babies().map(b => b.name).filter(Boolean); return ns.length > 1 ? joinNames(ns) + '’s names' : ns.length ? ns[0] + '’s name' : manyBabies() ? 'our babies’ names' : 'our baby’s name'; })()));
+    const s = (S.profile.helps || sel), ns = babies().map(b => b.name).filter(Boolean);
+    const lines = HELPS.filter(([k]) => s.includes(k)).map(([k, l]) => '• ' + (k === 'name' ? (ns.length > 1 ? trf('Say {n}’s names', {n: joinNames(ns)}) : ns.length ? trf('Say {n}’s name', {n: ns[0]}) : manyBabies() ? trk('Say our babies’ names') : trk(l)) : trk(l)));
     const note = (S.profile.helpNote || '').trim();
-    return `Thank you for loving us. ${(l => l.charAt(0).toUpperCase() + l.slice(1))(lostLine(...lastLoss()))}, and we are heartbroken.\n\nIt can be hard to know what to do, so here is what would help us most right now:\n${lines.join('\n')}${note ? '\n\n' + note : ''}\n\nThank you for being here.`;
+    const ll = lostLineT(...lastLoss());
+    return `${trf('Thank you for loving us. {loss}, and we are heartbroken.', {loss: ll.charAt(0).toUpperCase() + ll.slice(1)})}\n\n${trk('It can be hard to know what to do, so here is what would help us most right now:')}\n${lines.join('\n')}${note ? '\n\n' + note : ''}\n\n${trk('Thank you for being here.')}`;
   };
   const draw = () => { $('#helpMsg').textContent = msg(); };
   view.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { const k = b.dataset.help, cur = S.profile.helps || sel;
@@ -3706,6 +3721,31 @@ function urgentReply(text) {
   return `Please get medical help now. What you describe needs checking today. Call ${c.em} if it is severe, you are bleeding heavily, you feel faint, or you have chest pain or trouble breathing.${uk ? ' Otherwise call NHS 111, your GP, or the hospital where you were cared for.' : ' Otherwise call your doctor, or the hospital where you were cared for.'} You haven’t done anything wrong by asking.`;
 }
 const pickNew = (list, said) => { const f = list.filter(r => !said.includes(r.toLowerCase().replace(/[^a-z]/g, ''))); const l = f.length ? f : list; return l[Math.floor(Math.random() * l.length)]; };
+// Recognise a few everyday grief expressions in the selected language without rewriting user text.
+function localCareIntent(text) {
+  const f = fold(text).replace(/[ƙɗɓ]/g, x => ({'ƙ':'k','ɗ':'d','ɓ':'b'})[x])
+    .replace(/[-–]/g,' ').replace(/[.!?,]+$/,'').trim().replace(/\s+/g,' ');
+  const l = KL();
+  const terms = {
+    ig: [
+      [/^(a ?na m atu uche gi|anam atu uche gi|ana m atu uche gi|a na m atu uche nwa m|o na agu m aguu ihu gi|o na agu m aguu ihu nwa m|aguu nwa m na agu m|aguu gi na agu m)$/,'i miss my baby'],
+      [/^(ura anaghi atu m|ura anaghi abia m|enweghi m ike ihi ura|anaghi m ehi ura)$/,"can’t sleep"],
+      [/^(ndewo|nnoo|kedu)$/,'hello']
+    ],
+    ha: [
+      [/^(ina kewar(ku|ka|ki|sa|ta| jaririna| jaririnmu)|ina kewarka|ina kewarki)$/,'i miss my baby'],
+      [/^(ba na iya barci|ba zan iya barci ba|ban iya barci ba)$/,"can’t sleep"],
+      [/^(sannu|barka|ina kwana|salam)$/,'hello']
+    ],
+    yo: [
+      [/^(mo (n )?saaro (re|omo mi|omo wa)|aaro re n so mi|aaro omo mi n so mi)$/,'i miss my baby'],
+      [/^(n ko le sun|mi o le sun|oorun ko kun mi)$/,"can’t sleep"],
+      [/^(bawo|pele|e pele|e kaaro|eka aro|e kaale)$/,'hello']
+    ]
+  };
+  for (const [re, en] of terms[l] || []) if (re.test(f)) return en.replace('can’t', "can't");
+  return text;
+}
 function careFor(text, said) {
   const t = text.toLowerCase().replace(/[’‘]/g, "'"), words = t.split(/\s+/).filter(Boolean).length;
   const nm = babyNamesText(), them = babies().length > 1 ? 'them' : (S.profile.babyName ? S.profile.babyName : 'your baby');
@@ -3838,7 +3878,7 @@ async function sendChat() {
   if (URGENT.test(plainText) || MOVES.test(plainText)) return show(urgentReply(plainText));
   if (CLOSING.test(plainText.trim())) return show(closeReply(said));
   const draft = draftFor(text); if (draft) { const lt = text.toLowerCase(); return show(draft, /manager|boss|employer|work|\bhr\b|colleague/.test(lt) ? 'backtowork' : /family|friends|parents|relatives/.test(lt) ? 'friends' : /question|ask/.test(lt) ? 'tests' : null); }
-  const care = careFor(text, said); if (care) return show(care.text, care.read);
+  const care = careFor(localCareIntent(text), said); if (care) return show(care.text, care.read);
   const ga = guideAnswer(text); if (ga && !said.includes(norm(ga.text))) return show(ga.text, ga.read);
   if (GUIDED) { const gr = guidedReply(text, said); return show(gr.text, gr.read); }
   // The AI, with every reply checked.
@@ -3870,6 +3910,17 @@ function scrollChat() { const L = $('#chatList'); if (L && L.lastElementChild) L
 
 /* ---------- daily check-ins: morning, afternoon, evening and night ---------- */
 const SLOTS = [['m', 'Morning', '09:00'], ['a', 'Afternoon', '14:00'], ['e', 'Evening', '19:00'], ['n', 'Night', '22:30']];
+// Chosen check-in times as words that fit "each …" in the chosen language.
+const CI_WORDS = {es:{m:'mañana',a:'tarde',e:'noche',n:'hora de dormir'}, fr:{m:'matin',a:'après-midi',e:'soir',n:'nuit'}, pt:{m:'manhã',a:'tarde',e:'noite',n:'hora de dormir'},
+  de:{m:'morgens',a:'nachmittags',e:'abends',n:'nachts',each:'täglich {x}'}, ar:{m:'صباح',a:'بعد ظهر',e:'مساء',n:'ليلة',tight:true}};
+function ciList(keys) {
+  const L = KL(), w = CI_WORDS[L] || {};
+  const l = keys.map(([k, l]) => L === 'en' ? l.toLowerCase() : (w[k] || trk(l).toLowerCase()));
+  if (!l.length) return '';
+  const and = trk('and'), x = l.length === 1 ? l[0] : w.tight ? l.slice(0, -1).join('، ') + ' ' + and + l[l.length - 1] : l.slice(0, -1).join(', ') + ' ' + and + ' ' + l[l.length - 1];
+  return w.each ? w.each.replace('{x}', x) : trf('each {x}', {x});
+}
+const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const CHECK_WORDS = {
   m: ['Good morning. However you slept, you made it to today. How are you feeling?',
       'Good morning. Be gentle with yourself today. Tap to tell Kambili how you are.',
@@ -3902,7 +3953,7 @@ const CHECK_WORDS = {
 };
 const UNSAFE_NOTE = /(die|dead|death|kill|suicid|fault|reason|at least|angel|move on|replace|another baby|god’?s plan|stronger|blame)/i;
 function babyWord() { return babyNamesText(); }
-function fill(t) { return t.replace(/\{baby\}/g, babyWord()); }
+function fill(t) { return t.replace(/\{baby\}/g, trk(babyWord())); }
 function checkinPlan(days) {
   const c = S.profile.checkins_ || {}, out = [], t0 = parseYmd(today());
   const recent = S.checkins.filter(x => !x.id.startsWith('move-')).sort((a, b) => b.id.localeCompare(a.id))[0];
@@ -3918,10 +3969,10 @@ function checkinPlan(days) {
       if (d === 0) { const [h, mi] = time.split(':').map(Number); const now = new Date(); if (now.getHours() * 60 + now.getMinutes() >= h * 60 + mi) return; }
       if (c.pausedUntil && ds <= c.pausedUntil) return;
       let body;
-      if (hard[ds] && k === 'm') body = `Today is ${hard[ds].label}. ${hard[ds].note}`;
-      else if (struggling && d === 0 && k === 'a') body = 'You told Kambili things have been really hard. How are you now? Help is only a tap away.';
+      if (hard[ds] && k === 'm') body = trf('Today is {x}.', {x: trk(hard[ds].label)}) + ' ' + trk(hard[ds].note);
+      else if (struggling && d === 0 && k === 'a') body = trk('You told Kambili things have been really hard. How are you now? Help is only a tap away.');
       else if (ai[ds] && ai[ds][si] && !UNSAFE_NOTE.test(ai[ds][si])) body = ai[ds][si];
-      else { const pool = CHECK_WORDS[k]; body = fill(pool[(seed + si * 3) % pool.length]); }
+      else { const pool = CHECK_WORDS[k]; body = fill(trk(pool[(seed + si * 3) % pool.length])); }
       out.push({id: 'ci-' + ds + '-' + k, date: ds, time, title: 'Kambili', body});
     });
   }
@@ -3929,7 +3980,7 @@ function checkinPlan(days) {
 }
 const CI_PRESETS = [['m', 'Just morning'], ['me', 'Morning and evening'], ['mae', 'Morning, afternoon and evening'], ['maen', 'Four times a day']];
 function ciChosen(c) { return SLOTS.filter(([k]) => (c[k] || {}).on !== false).map(([k]) => k).join(''); }
-function ciSummary(c) { const l = SLOTS.filter(([k]) => (c[k] || {}).on !== false).map(([, l]) => l.toLowerCase()); return l.length ? (l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]) : ''; }
+function ciSummary(c) { return ciList(SLOTS.filter(([k]) => (c[k] || {}).on !== false)); }
 function checkinsOn() { return !!(S.profile.checkins_ && S.profile.checkins_.on); }
 function syncCheckins() {
   try {
@@ -3957,18 +4008,18 @@ Reply with exactly four lines, one notification per line, nothing else.`;
 }
 function checkinItemsForCalendar() {
   const c = S.profile.checkins_ || {}, start = new Date(parseYmd(today())); start.setDate(start.getDate() + 1);
-  return SLOTS.filter(([k]) => (c[k] || {}).on !== false).map(([k, l, def]) => ({uid: 'checkin-' + k, title: 'Kambili check-in', date: ymd(start), time: (c[k] || {}).time || def, daily: true,
-    desc: {m: 'Good morning. How are you feeling today? Kambili is here.', a: 'Just checking in. Have you eaten and had a drink today?', e: 'You got through today. Kambili is here if you want to talk or write.', n: 'Goodnight. If you can’t sleep, Kambili is here. Rest if you can.'}[k]}));
+  return SLOTS.filter(([k]) => (c[k] || {}).on !== false).map(([k, l, def]) => ({uid: 'checkin-' + k, title: trk('Kambili check-in'), date: ymd(start), time: (c[k] || {}).time || def, daily: true,
+    desc: {m: 'Good morning. How are you feeling today? Kambili is here.', a: 'Just checking in. Have you eaten and had a drink today?', e: 'You got through today. Kambili is here if you want to talk or write.', n: 'Goodnight. If you can’t sleep, Kambili is here. Rest if you can.'}[k] && trk({m: 'Good morning. How are you feeling today? Kambili is here.', a: 'Just checking in. Have you eaten and had a drink today?', e: 'You got through today. Kambili is here if you want to talk or write.', n: 'Goodnight. If you can’t sleep, Kambili is here. Rest if you can.'}[k])}));
 }
 function checkinCard(compact) {
   const c = S.profile.checkins_ || {}, on = checkinsOn();
-  return `<section class="card stack" style="gap:12px" id="ciCard"><div class="row" style="justify-content:space-between;gap:10px"><span class="stack" style="gap:2px"><b style="font-size:1.05rem">Daily check-ins</b><span class="sub">${on && ciSummary(c) ? 'A gentle message each ' + ciSummary(c) + ', asking how you are.' : 'A gentle message during the day, asking how you are. You choose when.'}</span></span>
+  return `<section class="card stack" style="gap:12px" id="ciCard"><div class="row" style="justify-content:space-between;gap:10px"><span class="stack" style="gap:2px"><b style="font-size:1.05rem">Daily check-ins</b><span class="sub">${on && ciSummary(c) ? trf('A gentle message {x}, asking how you are.', {x: ciSummary(c)}) : 'A gentle message during the day, asking how you are. You choose when.'}</span></span>
     <label style="flex:none;display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="ciOn" ${on ? 'checked' : ''} style="width:26px;height:26px">On</label></div>
     <div class="stack" style="gap:8px"><b>How often would you like a message?</b><div class="chips" role="group" aria-label="How often">${CI_PRESETS.map(([v, l]) => `<button class="chip" data-cipre="${v}" aria-pressed="${on && ciChosen(c) === v}">${l}</button>`).join('')}</div>
       <p class="sub" style="margin-top:4px">${!on ? 'Tap one to turn check-ins on.' : CI_PRESETS.some(([v]) => v === ciChosen(c)) ? 'You can change the times below, or tick and untick to choose your own.' : 'Your own choice. Tick the times you want below.'}</p></div>
     ${on ? `<div class="stack" style="gap:8px">${SLOTS.map(([k, l, def]) => `<div class="row" style="justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:8px 12px">
       <label class="row" style="gap:10px;font-weight:700"><input type="checkbox" data-ci="${k}" ${(c[k] || {}).on !== false ? 'checked' : ''} style="width:22px;height:22px">${l}</label>
-      <input class="in" type="time" data-cit="${k}" value="${esc((c[k] || {}).time || def)}" style="width:auto;padding:8px 10px" aria-label="${l} time"></div>`).join('')}</div>
+      <input class="in" type="time" data-cit="${k}" value="${esc((c[k] || {}).time || def)}" style="width:auto;padding:8px 10px" aria-label="${l}"></div>`).join('')}</div>
       ${!NATIVE ? '' : c.pausedUntil && c.pausedUntil >= today() ? `<p class="sub">Paused until the end of ${c.pausedUntil === today() ? 'today' : nice(c.pausedUntil)}. <button class="btn quiet" id="ciResume" style="min-height:0;padding:2px 4px">Resume now</button></p>` : `<button class="btn ghost" id="ciPause">Pause for today</button>`}
       ${NATIVE ? `<p class="sub">${ON_DEVICE(AI.kind) ? 'Kambili’s AI writes fresh, gentle words for you each day, privately on your phone.' : 'Kambili sends gentle, caring words, different each day.'} If a message ever feels wrong, you can turn them off here at any time.</p>` : `<p class="sub">Kambili can add these check-ins to your phone’s calendar, so your phone reminds you each day, even when Kambili is closed.</p><button class="btn" id="ciCal">Add daily check-ins to my calendar</button>`}` : ''}
   </section>`;
@@ -3978,7 +4029,7 @@ function bindCheckins(root, rerender) {
   const c = () => (S.profile.checkins_ = S.profile.checkins_ || {});
   const on = root.querySelector('#ciOn'); if (on) on.onchange = e => { c().on = e.target.checked; c().asked = true; save(); if (e.target.checked) { toast('Daily check-ins are on'); aiWriteCheckins(); } };
   root.querySelectorAll('[data-ci]').forEach(x => x.onchange = () => { if (!x.checked && ciChosen(c()).replace(x.dataset.ci, '') === '') { x.checked = true; toast('Keep at least one, or turn check-ins off above'); return; } c()[x.dataset.ci] = {...(c()[x.dataset.ci] || {}), on: x.checked}; save(); });
-  root.querySelectorAll('[data-cipre]').forEach(b => b.onclick = () => { const v = b.dataset.cipre; SLOTS.forEach(([k]) => { c()[k] = {...(c()[k] || {}), on: v.includes(k)}; }); const was = c().on; c().on = true; c().asked = true; save(); toast((was ? 'Saved: ' : 'Check-ins are on: ') + ciSummary(c())); if (!was) aiWriteCheckins(); });
+  root.querySelectorAll('[data-cipre]').forEach(b => b.onclick = () => { const v = b.dataset.cipre; SLOTS.forEach(([k]) => { c()[k] = {...(c()[k] || {}), on: v.includes(k)}; }); const was = c().on; c().on = true; c().asked = true; save(); toast(trf(was ? 'Saved: {x}' : 'Check-ins are on: {x}', {x: ciSummary(c())})); if (!was) aiWriteCheckins(); });
   root.querySelectorAll('[data-cit]').forEach(x => x.onchange = () => { c()[x.dataset.cit] = {...(c()[x.dataset.cit] || {}), time: x.value}; save(); });
   const p = root.querySelector('#ciPause'); if (p) p.onclick = () => { c().pausedUntil = today(); save(); toast('Paused for today'); };
   const r = root.querySelector('#ciResume'); if (r) r.onclick = () => { delete c().pausedUntil; save(); };

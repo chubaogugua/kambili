@@ -2,7 +2,7 @@
 
 Support for parents whose baby died through miscarriage, stillbirth or any pregnancy loss.
 
-Kambili helps parents find support in their country, know what to expect in the weeks ahead, and keep their baby's memories safe. It is free, has no adverts and needs no account. What parents write stays on their own phone.
+Kambili helps parents find support in their country, know what to expect in the weeks ahead, and keep their baby's memories safe. It is free, has no adverts and needs no account. It works in English and ten other languages: Igbo, Yorùbá, Hausa, Spanish, French, Portuguese, Dutch, German, Italian and Arabic. What parents write stays on their own phone.
 
 Founded and created by Chuba Ogugua.
 

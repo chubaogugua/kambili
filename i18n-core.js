@@ -96,6 +96,9 @@
   // Hook the ways the app puts words on screen.
   Object.defineProperty(Element.prototype, 'innerHTML', {configurable: true, get() { return ih.get.call(this); },
     set(v) { ih.set.call(this, (DICT && !SKIP[this.tagName]) ? trHTML(v) : v); }});
+  const oh = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML');
+  Object.defineProperty(Element.prototype, 'outerHTML', {configurable: true, get() { return oh.get.call(this); },
+    set(v) { oh.set.call(this, (DICT && !SKIP[this.tagName]) ? trHTML(v) : v); }});
   const iah = Element.prototype.insertAdjacentHTML;
   Element.prototype.insertAdjacentHTML = function (pos, v) { return iah.call(this, pos, DICT ? trHTML(v) : v); };
   const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
